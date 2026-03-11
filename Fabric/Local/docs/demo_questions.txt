@@ -1,0 +1,39 @@
+Q1. What is AGITB and what makes it different from existing AGI benchmarks?
+A: AGITB (Artificial General Intelligence Testbed) is a benchmarking framework grounded in twelve explicitly stated axioms, implemented as twelve automated, simple, and reusable tests. It evaluates models on their ability to learn and predict the next input in a temporal sequence whose semantic content is initially unknown. Unlike existing benchmarks that assess only superficial task performance, AGITB targets core computational properties such as determinism, adaptability, and generalisation, and is designed to resist brute-force or memorisation-based strategies.
+[Source: arXiv:2504.04430]
+
+Q2. What are the twelve axioms or core properties that AGITB evaluates in AI systems?
+A: AGITB evaluates models based on twelve explicitly stated axioms corresponding to computational properties that parallel principles observed in biological information processing, including determinism, adaptability, and generalisation. The framework requires autonomous learning across previously unseen environments, broadly inspired by cortical computation, and is designed so that brute-force or memorisation strategies cannot succeed.
+[Source: arXiv:2504.04430]
+
+Q3. What is the Intelligence Foundation Model (IFM) and how does it differ from existing foundation models?
+A: The Intelligence Foundation Model (IFM) is a new approach to AGI that, unlike existing foundation models which learn statistical regularities within isolated modalities such as language or vision, aims to infer the structural principles from which all intelligent behaviour arises. IFM introduces two core components: the State Neural Network (SNN) architecture, and a training objective called neuron output prediction. IFM learns from a broad spectrum of intelligent behaviour rather than any single domain, seeking to recover the structural principles underlying intelligence itself.
+[Source: arXiv:2511.10119]
+
+Q4. What is the State Neural Network (SNN) proposed in the IFM paper and what role does it play?
+A: The State Neural Network (SNN) is a novel architecture introduced in the Intelligence Foundation Model paper. It models the states, connectivity, and plasticity of biologically inspired neurons, enabling the system to store, integrate, and process information over time. SNN is one of the two core components of IFM, paired with the neuron output prediction training objective, and is designed to capture the structural principles of intelligence rather than surface-level statistical patterns in specific modalities.
+[Source: arXiv:2511.10119]
+
+Q5. What does the paper on computability of AGI formally prove about the limits of algorithms?
+A: The paper formally proves that no algorithm can demonstrate new functional capabilities that were not already present in the initial training data or hard-coded functions. Using a proof by contradiction grounded in computability theory and the Church-Turing thesis, the authors show that achieving AGI — defined as the ability to be creative and innovate in a way that unlocks previously unknown functional capabilities — falls outside the bounds of what any machine-computable process can achieve. This places a fundamental upper bound on what any algorithm, including AI systems, can accomplish.
+[Source: arXiv:2512.05212]
+
+Q6. How does the computability paper define AGI, and how does it relate to creativity and innovation?
+A: The computability paper defines AGI as the ability to be creative and innovate in some field of study in a way that unlocks new and previously unknown functional capabilities, consistent with definitions from leading AI developers such as OpenAI. Under this definition, an AGI system would analyse an input (reasoning), create new knowledge not previously known (creativity), and perform new functionality not previously possible (innovation). The paper argues this capability is not achievable by any algorithm, placing a hard theoretical ceiling on AI progress toward AGI.
+[Source: arXiv:2512.05212]
+
+Q7. What is Memory Bear and what limitations of LLMs does it aim to solve?
+A: Memory Bear is a system that constructs a human-like memory architecture for large language models, grounded in cognitive science principles. It addresses inherent LLM memory limitations including restricted context windows, long-term knowledge forgetting, redundant information accumulation, and hallucination generation. By integrating multimodal information perception, dynamic memory maintenance, and adaptive cognitive services, Memory Bear achieves a full-chain reconstruction of LLM memory mechanisms to support sustained dialogue and personalised services.
+[Source: arXiv:2512.20651]
+
+Q8. How does Memory Bear compare to existing memory systems like Mem0, MemGPT, and Graphiti?
+A: According to experimental results, Memory Bear outperforms existing solutions including Mem0, MemGPT, and Graphiti across key metrics including accuracy, token efficiency, and response latency. The system achieves this by integrating intelligent semantic pruning, a memory extraction engine, a memory forgetting engine, and a self-reflection engine, resulting in significantly improved knowledge fidelity and retrieval efficiency in long-term conversations, reduced hallucination rates, and enhanced contextual adaptability.
+[Source: arXiv:2512.20651]
+
+Q9. What are the three architectural layers of the Memory Bear system?
+A: Memory Bear is organised into three architectural layers: the Storage Layer, which handles persistent memory storage; the Orchestration Layer, which manages the coordination and lifecycle of memories; and the Application Layer, which exposes adaptive cognitive services to end users. This layered design supports the system's goal of reconstructing full-chain LLM memory mechanisms inspired by human cognitive science.
+[Source: arXiv:2512.20651]
+
+Q10. How do AGITB and IFM each approach the problem of evaluating or achieving general intelligence?
+A: AGITB takes a benchmarking approach, defining general intelligence through twelve axioms and testing AI systems on their ability to learn and generalise in previously unseen temporal sequence environments, targeting core properties like determinism and adaptability. IFM takes an architectural approach, proposing that general intelligence should be modelled by learning from diverse intelligent behaviour to recover the structural neural principles from which intelligence emerges, rather than evaluating it externally. Both draw inspiration from biological neural computation but pursue complementary goals: measurement versus model construction.
+[Source: arXiv:2504.04430, arXiv:2511.10119]

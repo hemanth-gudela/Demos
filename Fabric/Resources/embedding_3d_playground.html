@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sentence Embedding Explorer (Demo)</title>
+  <style>
+    :root {
+      --bg: #0a0f1f;
+      --panel: #111a37;
+      --panel-2: #17244b;
+      --ink: #eef4ff;
+      --muted: #9cb2e6;
+      --line: #2c3f77;
+      --accent: #4ee6ba;
+      --warn: #ffd166;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(1200px 700px at 12% -10%, #1e356f 0%, #0a0f1f 52%), var(--bg);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      min-height: 100vh;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .controls {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      letter-spacing: 0.02em;
+    }
+
+    .help {
+      color: var(--muted);
+      font-size: 0.87rem;
+      line-height: 1.4;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #091131;
+      color: var(--ink);
+      padding: 10px;
+      font: inherit;
+      font-size: 0.88rem;
+    }
+
+    .chips-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .chips-label {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip.query {
+      border-style: dashed;
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .chip.query:hover {
+      background: #2a2010;
+      color: var(--warn);
+    }
+
+    .chip.query.active {
+      background: var(--warn);
+      color: #0a1a2e;
+      border-color: var(--warn);
+      border-style: solid;
+    }
+
+    tr.is-query td {
+      font-style: italic;
+      color: var(--warn);
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #0e1a3d;
+      color: var(--muted);
+      border-radius: 20px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.77rem;
+      line-height: 1.3;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      text-align: left;
+    }
+
+    .chip:hover {
+      background: #1b2d61;
+      color: var(--ink);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #0a1a2e;
+      border-color: var(--accent);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button:not(.chip) {
+      border: 1px solid var(--line);
+      background: #1b2d61;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.88rem;
+    }
+
+    #status {
+      font-size: 0.84rem;
+      color: var(--accent);
+      min-height: 1.2em;
+    }
+
+    #chart {
+      width: 100%;
+      height: calc(100vh - 28px);
+    }
+
+    .weights {
+      max-height: 28vh;
+      overflow: auto;
+      border-top: 1px solid var(--line);
+      margin-top: 2px;
+      padding-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.80rem;
+    }
+
+    th, td {
+      text-align: left;
+      border-bottom: 1px solid #24366b;
+      padding: 5px 4px;
+      vertical-align: top;
+      white-space: normal;
+    }
+
+    th {
+      color: #d4e5ff;
+      position: sticky;
+      top: 0;
+      background: #152654;
+    }
+
+    .tiny {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Nearest-neighbor panel */
+    .nn-panel {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+
+    .nn-title {
+      font-size: 0.84rem;
+      color: var(--ink);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .nn-title span {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .nn-row {
+      display: grid;
+      grid-template-columns: 1fr 80px 46px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .nn-sentence {
+      font-size: 0.78rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nn-bar-wrap {
+      background: #1a2a55;
+      border-radius: 4px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .nn-bar {
+      height: 100%;
+      border-radius: 4px;
+    }
+
+    .nn-dist {
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      #chart { height: 58vh; }
+    }
+
+    .model-card {
+      border: 1px solid #5b4fd8;
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 0.79rem;
+      background: #110d2a;
+    }
+
+    .model-card-header {
+      background: #2a1f6e;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #c4b5fd;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .model-card-body {
+      padding: 3px 10px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .mc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #1c2e5a;
+      padding: 1px 0;
+      white-space: nowrap;
+    }
+
+    .mc-row:last-child { border-bottom: none; }
+
+    .mc-key {
+      color: var(--muted);
+      white-space: nowrap;
+      margin-right: 8px;
+    }
+
+    .mc-val {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .mc-val.c-accent { color: var(--accent); }
+    .mc-val.c-warn   { color: var(--warn); }
+    .mc-val.c-zero   { color: #4a608a; }
+
+    .chips-group.docs {
+      background: rgba(102, 209, 122, 0.06);
+      border: 1px solid rgba(102, 209, 122, 0.28);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .chips-group.docs .chips-label {
+      color: #66d17a;
+      font-weight: 600;
+    }
+
+    .chips-group.queries {
+      background: rgba(255, 209, 102, 0.06);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .chips-group.queries .chips-label {
+      color: var(--warn);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel controls">
+      <h1>Sentence Embedding Explorer</h1>
+
+      <div class="model-card">
+        <div class="model-card-header">&#x1F9E0; Model Card</div>
+        <div class="model-card-body">
+          <div class="mc-row"><span class="mc-key">name</span><span class="mc-val c-accent">Dummy-Jimmy&nbsp;v0</span></div>
+          <div class="mc-row"><span class="mc-key">architecture</span><span class="mc-val">trust-former</span></div>
+          <div class="mc-row"><span class="mc-key">dimensions</span><span class="mc-val c-accent">3</span></div>
+          <div class="mc-row"><span class="mc-key">parameters</span><span class="mc-val c-warn">42</span></div>
+          <div class="mc-row"><span class="mc-key">memory</span><span class="mc-val c-warn">coffee powered</span></div>
+          <div class="mc-row"><span class="mc-key">context window</span><span class="mc-val c-warn">sticky note</span></div>
+          <div class="mc-row"><span class="mc-key">training data</span><span class="mc-val c-warn">memes and meetings</span></div>
+          <div class="mc-row"><span class="mc-key">accuracy</span><span class="mc-val c-warn">surprisingly okay</span></div>
+          <div class="mc-row"><span class="mc-key">languages</span><span class="mc-val c-accent">all of them</span></div>
+        </div>
+      </div>
+
+      <div class="chips-group docs">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="chips-label" style="margin:0">Documents</div>
+          <button id="clear" style="font-size:0.72rem;padding:2px 8px;border-radius:6px;border:1px solid rgba(102,209,122,0.35);background:rgba(102,209,122,0.08);color:#66d17a;cursor:pointer">&#x21BA; clear</button>
+        </div>
+        <div class="chips">
+          <button class="chip" data-sentence="Dogs are allowed in the office">Dogs are allowed in the office</button>
+          <button class="chip" data-sentence="Pets can come to work on Furry Fridays">Pets can come to work on Furry Fridays</button>
+          <button class="chip" data-sentence="Penguins cannot fly but they are excellent swimmers">Penguins cannot fly but they are excellent swimmers</button>
+          <button class="chip" data-sentence="My manager scheduled a meeting to discuss reducing the number of meetings">My manager scheduled a meeting to discuss reducing the number of meetings</button>
+        </div>
+      </div>
+      <div class="chips-group queries">
+        <div class="chips-label">Queries</div>
+        <div class="chips">
+          <button class="chip query" data-sentence="Saako koiria tuoda töihin?">Saako koiria tuoda töihin?</button>
+          <button class="chip query" data-sentence="Tell me a fun animal fact">Tell me a fun animal fact</button>
+        </div>
+      </div>
+
+      <div class="weights">
+        <table id="weights-table">
+          <thead>
+            <tr>
+              <th>Sentence</th>
+              <th><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#66d17a;display:inline-block"></span>pets</span></th>
+              <th><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#4dd6c4;display:inline-block"></span>office</span></th>
+              <th><span style="display:inline-flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#ff9f5a;display:inline-block"></span>social</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="nn-panel" id="nn-panel" style="display:none">
+        <div class="nn-title">Nearest neighbors <span id="nn-query-label"></span></div>
+        <div id="nn-list"></div>
+      </div>
+
+    </section>
+
+    <section class="panel">
+      <div id="chart"></div>
+    </section>
+  </div>
+
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script>
+    const LABEL_KEYS = ['pets', 'workplace', 'social'];
+    const CATEGORY_COLORS = {
+      pets:    '#66d17a',
+      workplace: '#4dd6c4',
+
+      social:    '#ff9f5a',
+    };
+
+    // Hardcoded sentence vectors
+    const SENTENCE_DB = {
+      'dogs are allowed in the office':              { xyz: [-0.72,  0.58,  0.35], w: { pets: 0.92, workplace: 0.82, social: 0.30 } },
+      'pets can come to work on furry fridays':      { xyz: [-0.52,  0.78,  0.50], w: { pets: 0.95, workplace: 0.72, social: 0.50 } },
+      'penguins cannot fly but they are excellent swimmers': { xyz: [-0.15, -0.82, -0.55], w: { pets: 0.12, workplace: 0.02, social: 0.65 } },
+      'my manager scheduled a meeting to discuss reducing the number of meetings': { xyz: [-0.58, 0.42, 0.18], w: { pets: 0.10, workplace: 0.85, social: 0.72 } },
+      // Queries
+      'saako koiria tuoda töihin?':    { xyz: [-0.66, 0.54, 0.28], w: { pets: 0.80, workplace: 0.75, social: 0.22 } },
+      'tell me a fun animal fact':         { xyz: [-0.18, -0.76, -0.48], w: { pets: 0.55, workplace: 0.04, social: 0.60 } },
+    };
+
+    const QUERY_SENTENCES = new Set([
+      'saako koiria tuoda töihin?',
+      'tell me a fun animal fact',
+    ]);
+
+    const statusEl  = document.getElementById('status');
+    const tbodyEl   = document.querySelector('#weights-table tbody');
+    const clearBtn  = document.getElementById('clear');
+
+    let selectedSentences = []; // ordered list of active sentences
+    let currentItems    = [];
+    let currentDataRows = [];
+    let traceIndexMap   = []; // traceIndexMap[curveNumber] = [globalIdx, ...]
+    let timer = null;
+
+    // ── Helpers ────────────────────────────────────────────────────────────────
+    function clamp(v, lo = 0, hi = 1) { return Math.max(lo, Math.min(hi, v)); }
+
+    function hash01(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return ((h >>> 0) % 1000) / 1000;
+    }
+
+    function cosineDist(a, b) {
+      const dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+      const mA  = Math.sqrt(a[0]**2 + a[1]**2 + a[2]**2);
+      const mB  = Math.sqrt(b[0]**2 + b[1]**2 + b[2]**2);
+      return (mA === 0 || mB === 0) ? 1 : 1 - dot / (mA * mB);
+    }
+
+    function sentenceFallback(sentence) {
+      const s  = sentence.toLowerCase();
+      const h  = hash01(s);
+      const h2 = hash01(s + 'y');
+      const h3 = hash01(s + 'z');
+      const isLiving = /(dog|cat|pet|animal|furry|koira|kissa|bird|fish|rabbit)/.test(s);
+      let xyz, w;
+      if (isLiving) {
+        xyz = [-0.55 + h*0.25, 0.40 + h2*0.35, 0.20 + h3*0.30];
+        w   = { pets: clamp(0.82 + h*0.13), workplace: 0.60, social: 0.65 };
+      } else {
+        xyz = [-0.3 + h*0.6, -0.3 + h2*0.6, -0.3 + h3*0.6];
+        w   = { pets: clamp(0.08+h2*0.3), workplace: clamp(0.18+h*0.4), social: clamp(0.28+h2*0.3) };
+      }
+      return { xyz, w };
+    }
+
+    function dominantLabel(w) {
+      let best = LABEL_KEYS[0];
+      for (const key of LABEL_KEYS) if (w[key] > w[best]) best = key;
+      return best;
+    }
+
+    function resolveItem(sentence) {
+      return SENTENCE_DB[sentence.toLowerCase()] || sentenceFallback(sentence);
+    }
+
+    // ── Render: weights table ──────────────────────────────────────────────────
+    function renderTable(items, dataRows) {
+      tbodyEl.innerHTML = items.map((s, i) => {
+        const row     = dataRows[i].w;
+        const cells   = LABEL_KEYS.map(k => `<td>${row[k].toFixed(2)}</td>`).join('');
+        const isQuery = QUERY_SENTENCES.has(s.toLowerCase());
+        const cls     = isQuery ? ' class="is-query"' : '';
+        const prefix  = isQuery ? '&#x25C6; ' : '';
+        return `<tr${cls}><td style="word-break:break-word;max-width:160px">${prefix}${s}</td>${cells}</tr>`;
+      }).join('');
+    }
+
+    // ── Render: nearest-neighbor panel ────────────────────────────────────────
+    function renderNNPanel(selectedIdx, items, dataRows) {
+      const nnPanel = document.getElementById('nn-panel');
+      const nnList  = document.getElementById('nn-list');
+      const nnLabel = document.getElementById('nn-query-label');
+      if (items.length < 2) { nnPanel.style.display = 'none'; return; }
+
+      const originXyz = dataRows[selectedIdx].xyz;
+      const origin    = items[selectedIdx];
+
+      const neighbors = items
+        .map((s, i) => ({
+          s,
+          dist:  i === selectedIdx ? null : cosineDist(originXyz, dataRows[i].xyz),
+          color: CATEGORY_COLORS[dominantLabel(dataRows[i].w)],
+        }))
+        .filter(n => n.dist !== null)
+        .sort((a, b) => a.dist - b.dist);
+
+      const maxDist = Math.max(...neighbors.map(n => n.dist), 0.001);
+      nnLabel.textContent = `for "${origin.length > 26 ? origin.slice(0, 24) + '…' : origin}"`;
+
+      nnList.innerHTML = neighbors.map(n => {
+        const pct   = (n.dist / maxDist * 100).toFixed(0);
+        const label = n.s.length > 26 ? n.s.slice(0, 24) + '…' : n.s;
+        return `
+          <div class="nn-row">
+            <div class="nn-sentence" title="${n.s.replace(/"/g, '&quot;')}">${label}</div>
+            <div class="nn-bar-wrap"><div class="nn-bar" style="width:${pct}%;background:${n.color}"></div></div>
+            <div class="nn-dist">${n.dist.toFixed(3)}</div>
+          </div>`;
+      }).join('');
+
+      nnPanel.style.display = 'block';
+    }
+
+    // ── Render: 3D scatter plot ────────────────────────────────────────────────
+    function renderPlot(items, dataRows) {
+      const docIdxs = items.map((s, i) => i).filter(i => !QUERY_SENTENCES.has(items[i].toLowerCase()));
+      const qryIdxs = items.map((s, i) => i).filter(i =>  QUERY_SENTENCES.has(items[i].toLowerCase()));
+      traceIndexMap = [];
+
+      const makeTrace = (idxs, isQuery) => {
+        traceIndexMap.push(idxs);
+        const sx = idxs.map(i => dataRows[i].xyz[0]);
+        const sy = idxs.map(i => dataRows[i].xyz[1]);
+        const sz = idxs.map(i => dataRows[i].xyz[2]);
+        const labels = idxs.map(i => items[i].length > 18 ? items[i].slice(0, 16) + '…' : items[i]);
+        return {
+          x: sx, y: sy, z: sz,
+          type: 'scatter3d',
+          mode: 'markers+text',
+          text: labels,
+          textposition: 'top center',
+          textfont: { color: '#15244a', size: 14 },
+          marker: isQuery
+            ? { size: 12, color: '#ffd166', symbol: 'diamond', opacity: 1, line: { color: '#0a1a2e', width: 1.5 } }
+            : { size: 9, color: idxs.map(i => CATEGORY_COLORS[dominantLabel(dataRows[i].w)]), opacity: 0.95, line: { color: '#ffffff', width: 0.8 } },
+          hovertemplate: idxs.map(i => {
+            const lines = LABEL_KEYS.map(k => `${k}: ${dataRows[i].w[k].toFixed(2)}`).join('<br>');
+            return `<b>${items[i]}</b><br>${lines}<extra></extra>`;
+          }),
+          showlegend: false,
+        };
+      };
+
+      const traces = [];
+      if (docIdxs.length) traces.push(makeTrace(docIdxs, false));
+      if (qryIdxs.length) traces.push(makeTrace(qryIdxs, true));
+
+      // Query → top-2 nearest-doc lines with distance labels
+      if (docIdxs.length && qryIdxs.length) {
+        const lx = [], ly = [], lz = [];
+        const midX = [], midY = [], midZ = [], midText = [];
+        qryIdxs.forEach((qi, pos) => {
+          const qxyz = dataRows[qi].xyz;
+          const ranked = docIdxs
+            .map(di => ({ di, d: cosineDist(qxyz, dataRows[di].xyz) }))
+            .sort((a, b) => a.d - b.d)
+            .slice(0, 2);
+          ranked.forEach((nb, nbPos) => {
+            const dxyz = dataRows[nb.di].xyz;
+            if (lx.length) { lx.push(null); ly.push(null); lz.push(null); }
+            lx.push(qxyz[0], dxyz[0]);
+            ly.push(qxyz[1], dxyz[1]);
+            lz.push(qxyz[2], dxyz[2]);
+            // midpoint for label
+            midX.push((qxyz[0] + dxyz[0]) / 2);
+            midY.push((qxyz[1] + dxyz[1]) / 2);
+            midZ.push((qxyz[2] + dxyz[2]) / 2);
+            midText.push(`d=${nb.d.toFixed(3)}`);
+          });
+        });
+        traces.push({
+          x: lx, y: ly, z: lz,
+          type: 'scatter3d', mode: 'lines',
+          line: { color: 'rgba(180, 100, 0, 0.75)', width: 2.5 },
+          hoverinfo: 'skip', showlegend: false,
+        });
+        traces.push({
+          x: midX, y: midY, z: midZ,
+          type: 'scatter3d', mode: 'text',
+          text: midText,
+          textfont: { color: '#a05c00', size: 10 },
+          hoverinfo: 'skip', showlegend: false,
+        });
+      }
+
+      const axisOpts = (title) => ({
+        title, color: '#1d2d56', backgroundcolor: '#f0f5ff',
+        gridcolor: '#b8c7e6', zerolinecolor: '#6a8ac4',
+        tickcolor: '#4a6aaa', tickfont: { color: '#2a3d7a', size: 11 },
+        titlefont: { color: '#1d2d56', size: 13 },
+        range: [-1, 1],
+      });
+
+      Plotly.react('chart', traces, {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor:  'rgba(0,0,0,0)',
+        margin: { l: 0, r: 0, t: 8, b: 0 },
+        scene: {
+          camera: { eye: { x: 1.45, y: 1.45, z: 1.25 } },
+          bgcolor: '#eef3ff',
+          xaxis: axisOpts('X'),
+          yaxis: axisOpts('Y'),
+          zaxis: axisOpts('Z'),
+        },
+        annotations: [{
+          x: 0.01, y: 0.98, xref: 'paper', yref: 'paper', showarrow: false,
+          text: 'Color = dominant topic · Click a point for cosine distances',
+          font: { color: '#2a3d7a', size: 12 },
+        }],
+      }, { responsive: true, displaylogo: false });
+    }
+
+    // ── Chip state sync ────────────────────────────────────────────────────────
+    function updateChipStates() {
+      const lc = new Set(selectedSentences.map(s => s.toLowerCase()));
+      document.querySelectorAll('.chip').forEach(chip => {
+        chip.classList.toggle('active', lc.has(chip.dataset.sentence.toLowerCase()));
+      });
+    }
+
+    // ── Main recalc ────────────────────────────────────────────────────────────
+    function recalc() {
+      const items = selectedSentences.slice();
+      currentItems = items;
+      if (!items.length) {
+        tbodyEl.innerHTML = '';
+        Plotly.purge('chart');
+        document.getElementById('nn-panel').style.display = 'none';
+        statusEl.textContent = 'Click chips to plot sentences.';
+        statusEl.style.color = 'var(--warn)';
+        return;
+      }
+      currentDataRows = items.map(resolveItem);
+      renderTable(items, currentDataRows);
+      renderPlot(items, currentDataRows);
+      statusEl.textContent = `${items.length} sentence(s) plotted. Click a point to see distances.`;
+      statusEl.style.color = 'var(--accent)';
+    }
+
+    function queueRecalc() { clearTimeout(timer); timer = setTimeout(recalc, 80); }
+
+    // ── Event listeners ────────────────────────────────────────────────────────
+    clearBtn.addEventListener('click', () => {
+      selectedSentences = [];
+      updateChipStates();
+      document.getElementById('nn-panel').style.display = 'none';
+      queueRecalc();
+    });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const sentence = chip.dataset.sentence;
+        const lc = sentence.toLowerCase();
+        const idx = selectedSentences.findIndex(s => s.toLowerCase() === lc);
+        if (idx === -1) {
+          selectedSentences.push(sentence);
+        } else {
+          selectedSentences.splice(idx, 1);
+        }
+        updateChipStates();
+        queueRecalc();
+      });
+    });
+
+    // ── Init: start empty; chips are available to click ─────────────────────
+    recalc();
+
+    // Register Plotly click after first render (Plotly adds .on() to the div)
+    document.getElementById('chart').on('plotly_click', data => {
+      if (!data.points.length) return;
+      const pt = data.points[0];
+      const globalIdx = traceIndexMap[pt.curveNumber][pt.pointNumber];
+      renderNNPanel(globalIdx, currentItems, currentDataRows);
+    });
+
+
+  </script>
+</body>
+</html>

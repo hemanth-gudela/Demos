@@ -1,0 +1,9 @@
+pyodbc==5.3.0
+sentence-transformers==5.2.3
+ollama==0.6.1
+pandas
+numpy
+jupyter==1.1.1
+ipykernel==7.2.0
+markdown
+rank-bm25

@@ -2,9 +2,18 @@
 
 A collection of demo projects and code samples.
 
-## Fabric
+## 📁 Structure
 
-### Local
+```
+Demos/
+└── Fabric/
+    ├── RAG/          ← RAG pipeline demo (local Python client for Fabric)
+    └── Resources/    ← Reference materials (PDF, mindmap, visualisations)
+```
+
+---
+
+## Fabric / RAG
 
 A local Python client for building and evaluating a RAG (Retrieval-Augmented Generation) pipeline against a Microsoft Fabric Gold SQL Database.
 
@@ -24,7 +33,7 @@ A local Python client for building and evaluating a RAG (Retrieval-Augmented Gen
    - `DEFAULT_LLM_MODEL` — local Ollama model name
 3. Run `nb_rag.ipynb` to test the pipeline
 
-### Resources
+## Fabric / Resources
 
 Reference materials for the RAG on Fabric demo:
 - `RAG_in_Fabric.pdf` — presentation deck
